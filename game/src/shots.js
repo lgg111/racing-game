@@ -62,6 +62,16 @@ function driftPilotInput(world) {
  * is start) and return the screen to draw over it.
  */
 export function stageShot(name, world) {
+  if (name === 'start') {
+    // The cover: the grid under the start lights, two red lamps lit, the HUD
+    // already up — the game running, not a title card.
+    const input = pilotInput(world);
+    startRace(world, 1);
+    while (world.screen === SCREEN_COUNT && world.countLight < 2) {
+      stepWorld(world, STEP, input, SILENT);
+    }
+    return { screen: SCREEN_COUNT };
+  }
   if (name !== 'race' && name !== 'corner' && name !== 'finish') {
     resetWorld(world, 1);
     world.screen = SCREEN_TITLE;
@@ -72,11 +82,17 @@ export function stageShot(name, world) {
   // Run the countdown out, then drive.
   while (world.screen === SCREEN_COUNT) stepWorld(world, STEP, input, SILENT);
   if (name === 'race') {
-    // Wait for a fast straight: speed up, cars close, the road ahead open.
+    // Wait for a fast straight, preferably with a rival alongside: speed up,
+    // cars close, the road ahead open.
     for (let i = 0; i < RACE_TIMEOUT / STEP; i += 1) {
       if (stepWorld(world, STEP, input, SILENT) & EVENT_DONE) break;
       const bend = Math.abs(curvatureAhead(world.track, world.player.sample, 30));
-      if (world.raceTime > 8 && bend < 0.08 && Math.abs(world.player.speed) > 300) break;
+      let close = Infinity;
+      for (let j = 1; j < world.cars.length; j += 1) {
+        close = Math.min(close, Math.hypot(world.cars[j].x - world.player.x, world.cars[j].y - world.player.y));
+      }
+      const fast = world.raceTime > 8 && bend < 0.08 && Math.abs(world.player.speed) > 300;
+      if (fast && (close < 110 || world.raceTime > 25)) break;
     }
     return { screen: SCREEN_RACE };
   }
