@@ -68,6 +68,27 @@ function drawTrack(ctx, w) {
     ctx.lineTo(ex + nx * 9, ey + ny * 9);
     ctx.stroke();
   }
+  // Tyre stacks guarding the outside of the corners.
+  for (let i = 0; i < track.count; i += 18) {
+    const a0 = track.samples[(i - 12 + track.count) % track.count].angle;
+    const a1 = track.samples[(i + 12) % track.count].angle;
+    let d = a1 - a0;
+    while (d > Math.PI) d -= Math.PI * 2;
+    while (d < -Math.PI) d += Math.PI * 2;
+    if (Math.abs(d) < 0.3) continue;
+    const s = track.samples[i];
+    const side = d > 0 ? 1 : -1;
+    const nx = -Math.sin(s.angle) * side;
+    const ny = Math.cos(s.angle) * side;
+    const bx = s.x + nx * (TRACK_HALF + 26);
+    const by = s.y + ny * (TRACK_HALF + 26);
+    for (let t = 0; t < 3; t += 1) {
+      ctx.fillStyle = '#1c1e24';
+      circle(ctx, bx + nx * t * 12, by + ny * t * 12, 7);
+      ctx.fillStyle = '#3a3d47';
+      circle(ctx, bx + nx * t * 12, by + ny * t * 12, 3.5);
+    }
+  }
   // Start/finish: a checkered band across the road at sample 0.
   const s = track.samples[0];
   const nx = -Math.sin(s.angle);
@@ -111,7 +132,20 @@ function drawCar(ctx, car) {
   ctx.beginPath();
   ctx.roundRect(-4, -6, 12, 12, 3);
   ctx.fill();
-  // Spoiler.
+  // Racing number on the roof, so each car reads apart at a glance.
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 10px ' + FONT;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(String(car.number || 1), 2, 0);
+  // Headlights at the nose.
+  ctx.fillStyle = '#ffe9a8';
+  ctx.beginPath();
+  ctx.arc(CAR.length / 2 - 1, -CAR.width / 2 + 3, 2, 0, Math.PI * 2);
+  ctx.arc(CAR.length / 2 - 1, CAR.width / 2 - 3, 2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = def.dark;
   ctx.fillRect(-CAR.length / 2 - 2, -CAR.width / 2 - 1, 4, CAR.width + 2);
   // Player marker: a small white ring so the eye finds your car.

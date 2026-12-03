@@ -49,10 +49,10 @@ export const LAPS = 3;
 
 /** The four cars on the grid: the player plus three rivals. */
 export const RACERS = [
-  { name: 'YOU', color: '#59d8ff', dark: '#0e5a78', maxSpeed: 430, skill: 1.0, player: true },
-  { name: 'ROOK', color: '#ff5d73', dark: '#7a1020', maxSpeed: 424, skill: 0.98, player: false },
-  { name: 'JINX', color: '#ffb02e', dark: '#7a4d00', maxSpeed: 418, skill: 0.96, player: false },
-  { name: 'NOVA', color: '#c86bff', dark: '#4d1a78', maxSpeed: 412, skill: 0.94, player: false },
+  { name: 'YOU', color: '#59d8ff', dark: '#0e5a78', maxSpeed: 430, skill: 1.0, player: true, number: 1 },
+  { name: 'ROOK', color: '#ff5d73', dark: '#7a1020', maxSpeed: 424, skill: 0.98, player: false, number: 7 },
+  { name: 'JINX', color: '#ffb02e', dark: '#7a4d00', maxSpeed: 418, skill: 0.96, player: false, number: 12 },
+  { name: 'NOVA', color: '#c86bff', dark: '#4d1a78', maxSpeed: 412, skill: 0.94, player: false, number: 23 },
 ];
 
 /** Countdown lights before the start, in seconds. */

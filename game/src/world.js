@@ -155,7 +155,7 @@ export function stepWorld(w, dt, input, audio) {
   stepCar(p, dt, ctrl, w.track);
   audio.engine(Math.abs(p.speed), CAR.maxSpeed, true);
   if (p.drifting) {
-    spawnDust(w.particles, p.x - Math.cos(p.heading) * 14, p.y - Math.sin(p.heading) * 14, '#cfc8b8', 2, 60);
+    spawnDust(w.particles, p.x - Math.cos(p.heading) * 14, p.y - Math.sin(p.heading) * 14, '#e8e2d2', 4, 70, 7);
     if (Math.random() < 0.3) audio.skid();
   } else if (p.offTrack && Math.abs(p.speed) > 80) {
     spawnDust(w.particles, p.x, p.y, '#7a9a5a', 2, 50);

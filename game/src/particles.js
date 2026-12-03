@@ -1,6 +1,6 @@
 // Dust, tyre smoke, sparks and the floating messages over the track. Pools the
 // world owns; nothing allocates while racing.
-export function spawnDust(pool, x, y, color, count, speed) {
+export function spawnDust(pool, x, y, color, count, speed, size) {
   for (let i = 0; i < count; i += 1) {
     if (pool.length >= 240) return;
     const a = Math.random() * Math.PI * 2;
@@ -12,7 +12,7 @@ export function spawnDust(pool, x, y, color, count, speed) {
       vy: Math.sin(a) * s,
       life: 0.4 + Math.random() * 0.5,
       maxLife: 0.9,
-      size: 2 + Math.random() * 4,
+      size: (size || 4) + Math.random() * 4,
       color,
     });
   }

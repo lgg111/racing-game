@@ -7,6 +7,7 @@ import { nearestSample } from './track.js';
 export function createCar(def, x, y, heading) {
   return {
     def,
+    number: def.number || 1,
     x,
     y,
     vx: 0,

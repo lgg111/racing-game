@@ -7,7 +7,7 @@ import { curvatureAhead } from './track.js';
 import { driveAI } from './ai.js';
 import { EVENT_DONE, SCREEN_COUNT, SCREEN_DONE, SCREEN_RACE, SCREEN_TITLE, resetWorld, startRace, stepWorld } from './world.js';
 
-const RACE_SECONDS = 20;
+const RACE_TIMEOUT = 60;
 const CORNER_TIMEOUT = 70;
 const FINISH_TIMEOUT = 200;
 
@@ -38,6 +38,25 @@ function pilotInput(world) {
   };
 }
 
+/** A pilot that also pulls the handbrake in the corners, so the tyres smoke. */
+function driftPilotInput(world) {
+  return {
+    drive() {
+      const c = driveAI(world.player, world.track, STEP, CAR.maxSpeed);
+      const bend = Math.abs(curvatureAhead(world.track, world.player.sample, 30));
+      c.drift = bend > 0.2 && Math.abs(world.player.speed) > 140;
+      return c;
+    },
+    takeRestart() {
+      return false;
+    },
+    takeStart() {
+      return false;
+    },
+    paused: false,
+  };
+}
+
 /**
  * Set `world` to the named scene (start, race, corner or finish; any other name
  * is start) and return the screen to draw over it.
@@ -53,16 +72,20 @@ export function stageShot(name, world) {
   // Run the countdown out, then drive.
   while (world.screen === SCREEN_COUNT) stepWorld(world, STEP, input, SILENT);
   if (name === 'race') {
-    for (let i = 0; i < RACE_SECONDS / STEP; i += 1) {
+    // Wait for a fast straight: speed up, cars close, the road ahead open.
+    for (let i = 0; i < RACE_TIMEOUT / STEP; i += 1) {
       if (stepWorld(world, STEP, input, SILENT) & EVENT_DONE) break;
+      const bend = Math.abs(curvatureAhead(world.track, world.player.sample, 30));
+      if (world.raceTime > 8 && bend < 0.08 && Math.abs(world.player.speed) > 300) break;
     }
     return { screen: SCREEN_RACE };
   }
   if (name === 'corner') {
+    const drift = driftPilotInput(world);
     for (let i = 0; i < CORNER_TIMEOUT / STEP; i += 1) {
-      if (stepWorld(world, STEP, input, SILENT) & EVENT_DONE) break;
+      if (stepWorld(world, STEP, drift, SILENT) & EVENT_DONE) break;
       const bend = Math.abs(curvatureAhead(world.track, world.player.sample, 30));
-      if (world.raceTime > 10 && bend > 0.28 && Math.abs(world.player.speed) > 180) break;
+      if (world.raceTime > 10 && bend > 0.28 && Math.abs(world.player.speed) > 180 && world.player.drifting) break;
     }
     return { screen: SCREEN_RACE };
   }
